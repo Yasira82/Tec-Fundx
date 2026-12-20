@@ -9,7 +9,7 @@
 // NOTE: this is a SUBSCRIPTION, NOT a pool contribution. FundX moves no pooled
 // capital in the client and computes no returns (C-113 §6) — pool escrow lives in
 // tec-payment-service, gated behind legal review + KYC + SYSTEM approval (§11 P0).
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TEC_COLORS } from '@yasser172/tec-ui';
 import {
   isHubNavigation,
@@ -42,6 +42,9 @@ type Status = 'idle' | 'creating' | 'paying' | 'success' | 'error';
 export function FundXPro() {
   const [piReady, setPiReady] = useState(false);
   const [status,  setStatus]  = useState<Status>('idle');
+  // One payment per tap: a second tap in the same render passes the status check
+  // above (state is not updated yet), so the handler also holds a ref it sets at once.
+  const inFlight = useRef(false);
   const [message, setMessage] = useState('');
 
   // Reflect the real subscription (activated by commerce-service when a Pro payment
@@ -84,7 +87,7 @@ export function FundXPro() {
   }, []);
 
   const handleUpgrade = async () => {
-    if (status === 'creating' || status === 'paying') return;
+    if (inFlight.current || status === 'creating' || status === 'paying') return;
 
     // ADR-007 (C-76): check Hub navigation FIRST — before any Pi SDK call.
     if (isHubNavigation() || (window as { __TEC_PI_FOREIGN_SESSION?: boolean }).__TEC_PI_FOREIGN_SESSION
@@ -94,6 +97,7 @@ export function FundXPro() {
     }
 
     // Mode 2 — standalone Pi Browser payment.
+    inFlight.current = true;
     setStatus('creating');
     setMessage('');
     try {
@@ -116,6 +120,8 @@ export function FundXPro() {
     } catch (err) {
       setStatus('error');
       setMessage(asText(err) || 'Payment failed. Please try again.');
+    } finally {
+      inFlight.current = false;
     }
   };
 
