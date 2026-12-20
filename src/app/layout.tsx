@@ -8,11 +8,15 @@ import '@/styles/tec-design-tokens.css';
 import { ArrivalReport } from '@/components/pioneer/ArrivalReport';
 import { QuestReturn } from '@/components/pioneer/QuestReturn';
 import { SAFE_BOTTOM_BOOT_SCRIPT } from '@/lib/safe-bottom';
+import { APP_META } from '@/lib/app-meta';
 
 export const metadata: Metadata = {
-  title:       'TEC FundX — Collective Investing',
+  title:       APP_META.name,
   // C1: no promise of earnings or compliance — legal review has not happened (C-113 §11).
-  description: 'TEC FundX — an educational preview of governed collective pools on Pi. Contributions are not open; no return is promised.',
+  description: APP_META.description,
+  applicationName: APP_META.name,
+  openGraph: { title: APP_META.name, description: APP_META.description, siteName: APP_META.name, type: 'website' },
+  twitter:   { card: 'summary', title: APP_META.name, description: APP_META.description },
 };
 
 export default function RootLayout({
