@@ -30,8 +30,7 @@ export interface PaymentResult {
 }
 
 // FundX slug — payment-service resolves PI_API_KEY_FUNDX.
-const APP_SOURCE = 'fundx';
-
+import { APP_SOURCE } from './app-source';
 import { hubPaymentOrigin, isHubReferrer } from '@/lib/pi-network';
 import { piSession } from '@/lib/pi/pi-session';
 import { PiRuntime } from '@/lib/pi/PiRuntime';
